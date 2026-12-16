@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Resource Allocation | Algorithm Lab</title>
+  <style>
+    :root { --ink:#132b42; --muted:#617487; --teal:#087f82; --orange:#e68a42; --line:#dce5eb; --paper:#f4f7f9; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { background:var(--ink); color:white; padding:34px max(22px,calc((100vw - 1120px)/2)); }
+    .eyebrow { color:#ffc286; text-transform:uppercase; font-size:12px; letter-spacing:2px; font-weight:700; }
+    h1 { margin:8px 0 5px; font-size:clamp(26px,4vw,38px); line-height:1.1; }
+    header p { color:#d5e0e7; margin:0; }
+    main { max-width:1120px; margin:26px auto; padding:0 20px 45px; }
+    .toolbar,.card { background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:0 5px 18px #132b420a; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; margin-bottom:20px; flex-wrap:wrap; }
+    .toolbar strong { display:block; }
+    .muted,.hint { color:var(--muted); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .card { padding:20px; min-width:0; }
+    .card.wide { grid-column:1/-1; }
+    h2 { margin:0 0 5px; font-size:20px; }
+    h3 { font-size:15px; margin:18px 0 8px; }
+    .desc { color:var(--muted); margin:0 0 16px; font-size:14px; }
+    .controls { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+    label { display:grid; gap:5px; color:var(--muted); font-size:12px; font-weight:650; }
+    select,input[type=number] { min-height:39px; border:1px solid #cbd7df; border-radius:7px; background:white; padding:7px 10px; color:var(--ink); font:inherit; }
+    button,.file-button { display:inline-flex; align-items:center; justify-content:center; min-height:39px; padding:8px 14px; border:0; border-radius:7px; background:var(--teal); color:white; font:650 14px system-ui,sans-serif; cursor:pointer; text-decoration:none; }
+    button:hover,.file-button:hover { background:#06686b; }
+    button.secondary { background:#eaf1f4; color:var(--ink); }
+    button.secondary:hover { background:#dce7ec; }
+    input[type=file] { display:none; }
+    .status { color:var(--teal); font-size:13px; margin-top:10px; min-height:20px; }
+    .results { margin-top:16px; overflow:auto; max-height:440px; border:1px solid var(--line); border-radius:8px; }
+    table { border-collapse:collapse; width:100%; font-size:13px; white-space:nowrap; }
+    th { position:sticky; top:0; background:var(--ink); color:white; text-align:left; }
+    td,th { padding:9px 11px; border-bottom:1px solid var(--line); }
+    tbody tr:nth-child(even) { background:#f5f8fa; }
+    .statrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .stat { background:#edf5f5; border:1px solid #d5e9e7; border-radius:8px; padding:9px 12px; font-size:13px; }
+    .stat b { color:var(--teal); }
+    .formula { background:#f3f6f8; border-radius:8px; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:13px; overflow:auto; }
+    .footer { color:var(--muted); font-size:12px; margin-top:19px; text-align:center; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } .card.wide { grid-column:auto; } .toolbar { align-items:flex-start; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Algorithm Design &amp; Analysis</div>
+    <h1>Smart Resource Allocation</h1>
+    <p>Explore sorting, ranked selection, and 0/1 Knapsack with a small product inventory.</p>
+  </header>
+  <main>
+    <section class="toolbar">
+      <div><strong id="datasetTitle">Demo dataset: 100 products</strong><span class="muted" id="datasetHint">Load the included CSV to use up to 100,000 rows.</span></div>
+      <div class="controls">
+        <label>Active size<select id="activeSize"><option>100</option><option>1000</option><option>10000</option><option>100000</option></select></label>
+        <label class="file-button" for="csvFile">Load products.csv</label>
+        <input id="csvFile" type="file" accept=".csv,text/csv">
+      </div>
+    </section>
+    <div class="grid">
+      <section class="card">
+        <h2>1. Sort the products</h2>
+        <p class="desc">Compare the two required divide-and-conquer sorts by price or expected profit.</p>
+        <div class="controls">
+          <label>Algorithm<select id="sortAlgorithm"><option value="merge">Merge Sort</option><option value="quick">Randomized QuickSort</option></select></label>
+          <label>Sort by<select id="sortKey"><option value="price">Price</option><option value="profit">Expected profit</option></select></label>
+          <button id="sortButton">Sort inventory</button>
+        </div>
+        <div class="status" id="sortStatus" aria-live="polite"></div>
+        <div id="sortResult"></div>
+      </section>
+      <section class="card">
+        <h2>2. Find a ranked product</h2>
+        <p class="desc">Quickselect partitions only the part containing the requested rank.</p>
+        <div class="controls">
+          <label>Find<select id="selectKind"><option value="cheapest">kth cheapest</option><option value="median">Median price</option><option value="profitable">kth most profitable</option></select></label>
+          <label>Rank k<input id="rankInput" type="number" min="1" value="3"></label>
+          <button id="selectButton">Find product</button>
+          <button class="secondary" id="verifySelect">Verify sample</button>
+        </div>
+        <div class="status" id="selectStatus" aria-live="polite"></div>
+        <div id="selectResult"></div>
+      </section>
+      <section class="card">
+        <h2>3. Compare sorting times</h2>
+        <p class="desc">One local run per size, using identical rows for both algorithms. Results vary by device.</p>
+        <div class="controls">
+          <label>Sort by<select id="benchKey"><option value="price">Price</option><option value="profit">Expected profit</option></select></label>
+          <button id="benchButton">Run comparison</button>
+        </div>
+        <div class="status" id="benchStatus" aria-live="polite"></div>
+        <div id="benchResult"></div>
+      </section>
+      <section class="card">
+        <h2>4. 0/1 Knapsack</h2>
+        <p class="desc">Choose each sample product at most once. The small table makes the DP steps easy to explain.</p>
+        <div class="controls">
+          <label>Capacity W<input id="capacityInput" type="number" min="1" max="30" value="7"></label>
+          <button id="knapsackButton">Optimize sample</button>
+        </div>
+        <div class="status" id="knapsackStatus" aria-live="polite"></div>
+        <div id="knapsackResult"></div>
+      </section>
+      <section class="card wide">
+        <h2>How to read the results</h2>
+        <div class="formula">Merge Sort: T(n) = 2T(n/2) + O(n)  →  O(n log n)<br>Randomized QuickSort: expected O(n log n), worst O(n²)<br>Quickselect: expected O(n), worst O(n²)<br>Knapsack DP: O(number of products × capacity)</div>
+        <p class="hint">This browser page is an educational companion with JavaScript versions of the same algorithms. The practical-exam implementation remains in <code>main.cpp</code> and runs as a C++17 program.</p>
+      </section>
+    </div>
+    <p class="footer">No external libraries. Open this file in a modern browser, then load data/products.csv to explore the full dataset.</p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let products = makeDemoData();
+
+    function makeDemoData() {
+      const names = ["Laptop", "Camera", "Tablet", "Speaker", "Headphones", "Monitor", "Keyboard", "Mouse", "Printer", "Router"];
+      return Array.from({length:100}, (_,j) => { const i=j+1; return {id:i,name:names[j%names.length],price:100+(i*7919)%4901,weight:1+(i*17)%30,priority:1+(i*7)%5,profit:80+(i*3571)%6001}; });
+    }
+    const key = (p, field) => field === "profit" ? p.profit : p.price;
+    function seededRandom(seed=12345) { let x=seed>>>0; return () => { x=(1664525*x+1013904223)>>>0; return x/4294967296; }; }
+    function mergeSort(input, field) {
+      const a=input.slice(), tmp=new Array(a.length);
+      function sort(lo,hi) { if(hi-lo<2)return; const mid=(lo+hi)>>1; sort(lo,mid); sort(mid,hi); let i=lo,j=mid,k=lo; while(i<mid&&j<hi) tmp[k++]=key(a[i],field)<=key(a[j],field)?a[i++]:a[j++]; while(i<mid)tmp[k++]=a[i++]; while(j<hi)tmp[k++]=a[j++]; for(let t=lo;t<hi;t++)a[t]=tmp[t]; }
+      sort(0,a.length); return a;
+    }
+    function quickSort(input, field) {
+      const a=input.slice(), rand=seededRandom();
+      function sort(lo,hi) { let i=lo,j=hi,pivot=key(a[lo+Math.floor(rand()*(hi-lo+1))],field); while(i<=j) { while(key(a[i],field)<pivot)i++; while(key(a[j],field)>pivot)j--; if(i<=j){[a[i],a[j]]=[a[j],a[i]];i++;j--;} } if(lo<j)sort(lo,j); if(i<hi)sort(i,hi); }
+      if(a.length>1)sort(0,a.length-1); return a;
+    }
+    function quickSelect(input, rank, field, descending=false) {
+      const a=input.slice(), val=p=>key(p,field)*(descending?-1:1), rand=seededRandom(42), target=rank-1;
+      let lo=0,hi=a.length-1;
+      while(lo<=hi) { const pivot=val(a[lo+Math.floor(rand()*(hi-lo+1))]); let i=lo,j=hi; while(i<=j) { while(val(a[i])<pivot)i++; while(val(a[j])>pivot)j--; if(i<=j){[a[i],a[j]]=[a[j],a[i]];i++;j--;} } if(target<=j)hi=j; else if(target>=i)lo=i; else return a[target]; }
+      return a[target];
+    }
+    function currentProducts() { const wanted=Number($("activeSize").value); return products.slice(0,Math.min(wanted,products.length)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+    function productTable(rows) {
+      if(!rows.length)return "<p class='hint'>No products to show.</p>";
+      const cols=[["ID","id"],["Product","name"],["Price","price"],["Weight","weight"],["Priority","priority"],["Profit","profit"]];
+      return `<div class="results"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(p=>`<tr>${cols.map(c=>`<td>${escapeHtml(p[c[1]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    function displayRows(sorted) { if(sorted.length<=100)return sorted; return [...sorted.slice(0,5),...sorted.slice(-5)]; }
+    function table(headers, rows) { return `<div class="results"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+
+    $("csvFile").addEventListener("change", async e => {
+      const file=e.target.files[0]; if(!file)return;
+      try {
+        const text=await file.text(), lines=text.trim().split(/\r?\n/); const head=lines.shift().split(",").map(x=>x.trim().toLowerCase());
+        const ix=Object.fromEntries(head.map((x,i)=>[x,i]));
+        for(const col of ["id","name","price","weight","priority","profit"]) if(ix[col]===undefined)throw new Error(`Missing CSV column: ${col}`);
+        const loaded=lines.filter(Boolean).map(line=>{const c=line.split(",");return {id:Number(c[ix.id]),name:c[ix.name],price:Number(c[ix.price]),weight:Number(c[ix.weight]),priority:Number(c[ix.priority]),profit:Number(c[ix.profit])};});
+        if(!loaded.length||loaded.some(p=>Object.values(p).some(v=>typeof v==="number"&&!Number.isFinite(v))))throw new Error("The CSV has no valid product rows.");
+        products=loaded; $("datasetTitle").textContent=`Loaded CSV: ${products.length.toLocaleString()} products`; $("datasetHint").textContent=file.name; $("activeSize").value=String([100,1000,10000,100000].filter(n=>n<=products.length).pop()||100); $("sortResult").innerHTML=""; $("selectResult").innerHTML="";
+      } catch(err) { alert(`Could not load CSV: ${err.message}`); }
+    });
+    $("activeSize").addEventListener("change",()=>{if(Number($("activeSize").value)>products.length){$("activeSize").value=String([100,1000,10000,100000].filter(n=>n<=products.length).pop()||100);} });
+
+    $("sortButton").addEventListener("click",()=>{
+      const list=currentProducts(), field=$("sortKey").value, algo=$("sortAlgorithm").value, start=performance.now();
+      const sorted=algo==="merge"?mergeSort(list,field):quickSort(list,field); const elapsed=(performance.now()-start).toFixed(2);
+      $("sortStatus").textContent=`${algo==="merge"?"Merge Sort":"Randomized QuickSort"} sorted ${list.length.toLocaleString()} products by ${field} in ${elapsed} ms.`;
+      $("sortResult").innerHTML=productTable(displayRows(sorted))+(sorted.length>100?`<p class="hint">Showing the first and last five of ${sorted.length.toLocaleString()} sorted rows.</p>`:"");
+    });
+    $("selectKind").addEventListener("change",()=>{$("rankInput").disabled=$("selectKind").value==="median";});
+    $("selectButton").addEventListener("click",()=>{
+      const list=currentProducts(), kind=$("selectKind").value; let found=[];
+      if(kind==="median") { const low=quickSelect(list,Math.ceil(list.length/2),"price").price; const high=list.length%2?low:quickSelect(list,list.length/2+1,"price").price; $("selectStatus").textContent=`Median price: ${list.length%2?low:(low+high)/2} (from ${list.length.toLocaleString()} products).`; $("selectResult").innerHTML=list.length%2?table(["Median price"],[[low]]):table(["Lower middle price","Upper middle price"],[[low,high]]); return; }
+      const k=Number($("rankInput").value); if(!Number.isInteger(k)||k<1||k>list.length){$("selectStatus").textContent=`Enter a rank from 1 to ${list.length}.`;$("selectResult").innerHTML="";return;}
+      const isProfit=kind==="profitable", p=quickSelect(list,k,isProfit?"profit":"price",isProfit); found=[p]; $("selectStatus").textContent=`Rank ${k}: ${kind==="cheapest"?"cheapest by price":"most profitable"}.`; $("selectResult").innerHTML=productTable(found);
+    });
+    $("verifySelect").addEventListener("click",()=>{
+      const sample=[{id:1,name:"A",price:40,weight:2,priority:1,profit:90},{id:2,name:"B",price:10,weight:1,priority:2,profit:200},{id:3,name:"C",price:30,weight:3,priority:3,profit:120},{id:4,name:"D",price:20,weight:2,priority:4,profit:200},{id:5,name:"E",price:50,weight:1,priority:5,profit:50}];
+      const byPrice=mergeSort(sample,"price"), byProfit=mergeSort(sample,"profit").reverse();
+      const pass=sample.every((_,i)=>quickSelect(sample,i+1,"price").price===byPrice[i].price&&quickSelect(sample,i+1,"profit",true).profit===byProfit[i].profit);
+      const median=quickSelect(sample,3,"price").price;
+      $("selectStatus").textContent=`${pass?"PASS":"FAIL"}: all 5 ranks match sorted sample data; median price ${median}.`;
+      $("selectResult").innerHTML=productTable([quickSelect(sample,3,"price")]);
+    });
+    $("benchButton").addEventListener("click",()=>{
+      const field=$("benchKey").value, sizes=[100,1000,10000,100000].filter(n=>n<=products.length), out=[];
+      $("benchStatus").textContent="Running one comparison per size…"; $("benchResult").innerHTML="";
+      setTimeout(()=>{ for(const n of sizes) { const src=products.slice(0,n), a0=performance.now(); mergeSort(src,field); const a=performance.now()-a0; const b0=performance.now(); quickSort(src,field); const b=performance.now()-b0; out.push([n.toLocaleString(),a.toFixed(2),b.toFixed(2)]); }
+        $("benchStatus").textContent=`One local run per size, sorted by ${field}; milliseconds.`; $("benchResult").innerHTML=table(["Products","Merge Sort (ms)","Randomized QuickSort (ms)"],out);
+      },30);
+    });
+    const knapItems=[{id:1,name:"Laptop",weight:3,profit:1200},{id:2,name:"Camera",weight:2,profit:800},{id:3,name:"Tablet",weight:1,profit:500},{id:4,name:"Speaker",weight:2,profit:260},{id:5,name:"Headphones",weight:1,profit:220},{id:6,name:"Monitor",weight:4,profit:600}];
+    $("knapsackButton").addEventListener("click",()=>{
+      const W=Number($("capacityInput").value); if(!Number.isInteger(W)||W<1||W>30){$("knapsackStatus").textContent="Choose a capacity from 1 to 30.";return;}
+      const n=knapItems.length, dp=Array.from({length:n+1},()=>Array(W+1).fill(0));
+      for(let i=1;i<=n;i++)for(let w=0;w<=W;w++){dp[i][w]=dp[i-1][w];const p=knapItems[i-1];if(p.weight<=w)dp[i][w]=Math.max(dp[i][w],p.profit+dp[i-1][w-p.weight]);}
+      const chosen=[];let w=W,totalWeight=0;for(let i=n;i>0;i--)if(dp[i][w]!==dp[i-1][w]){chosen.push(knapItems[i-1]);w-=knapItems[i-1].weight;totalWeight+=knapItems[i-1].weight;}
+      $("knapsackStatus").innerHTML=`Maximum profit: <b>${dp[n][W]}</b> · Total weight: <b>${totalWeight}/${W}</b>`;
+      const headers=["Products considered",...Array.from({length:W+1},(_,i)=>i)];
+      $("knapsackResult").innerHTML=`<h3>Selected products</h3>${table(["ID","Product","Weight","Profit"],chosen.map(p=>[p.id,p.name,p.weight,p.profit]))}<h3>DP table: rows = products considered, columns = capacity</h3>${table(headers,dp.map((r,i)=>[i,...r]))}`;
+    });
+  </script>
+</body>
+</html>
