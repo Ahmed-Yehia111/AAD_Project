@@ -1,0 +1,9 @@
+# Local build outputs
+aad_project
+aad_project.exe
+*.o
+*.out
+
+# Editor temporary files
+.*.swp
+*.swp
