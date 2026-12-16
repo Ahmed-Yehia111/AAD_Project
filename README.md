@@ -4,18 +4,15 @@ A small C++17 practical-exam project covering Merge Sort, Randomized QuickSort, 
 
 ## Source files
 
-Each exam task is separated into a header file. `main.cpp` contains only the menu and calls the matching task function.
+The project uses four task headers plus `main.cpp`. `main.cpp` holds the shared product structure, CSV loading, timing, display helpers, menu, and written analysis notes.
 
 | File | Purpose |
 | --- | --- |
-| `task1_merge_sort.h` | Merge Sort, with a short description and complexity comment |
-| `task1_randomized_quick_sort.h` | Randomized QuickSort and its expected/worst-case complexity |
-| `task1_benchmark.h` | One-run timing comparison for both sort keys and all required sizes |
-| `task2_selection.h` | Quickselect, kth ranked products, and a sample correctness check |
-| `task3_complexity.h` | Divide-and-Conquer recurrence and complexity explanation |
-| `task4_knapsack.h` | 0/1 Knapsack DP, reconstruction, and result table |
-| `task5_evaluation.h` | Algorithm trade-offs, limitations, and possible improvements |
-| `product.h`, `product_io.h`, `product_display.h` | Shared product record, CSV loading, and output helpers |
+| `merge_sort.h` | Merge Sort, with a short explanation and complexity comment |
+| `randomized_quick_sort.h` | Randomized QuickSort, including its expected/worst-case complexity |
+| `quick_selection.h` | Quickselect for ranked products and a sample correctness check |
+| `knapsack.h` | 0/1 Knapsack DP, reconstruction, and result table |
+| `main.cpp` | Product structure, CSV loading, timing, display helpers, menu, Task 3 notes, and Task 5 summary |
 
 ## Build and run
 
@@ -47,6 +44,6 @@ Open `gui/index.html` in a modern browser. It starts with a 100-product demo. Ch
 - Ranks start at 1. The median for an even number of products is the average of the two middle prices.
 - Sorting is ascending. The kth most profitable product uses descending profit order.
 - Timing uses `std::chrono` and one run per size and sort key. Small timing differences are machine-dependent.
-- The C++ interface is a text menu; the optional HTML companion provides a browser-based visual interface without adding dependencies to the C++ program.
+- Exactly four headers contain the task algorithms; shared helpers and other analysis are kept in `main.cpp` as requested. The optional HTML companion provides a browser-based visual interface without adding dependencies to the C++ program.
 
 See `report/Project_Report.pdf` for the English technical report, and open `gui/index.html` for the browser interface.
